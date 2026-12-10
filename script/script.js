@@ -126,3 +126,46 @@ function LImpaTudo() {
   visor.textContent = "0";
   reiniciarVisor = false;
 }
+
+// Calcula o resultado da expressão (=)
+
+function calcular() {
+  if (visor.textContent === "Erro") return;
+
+  let expressão = visor.textContent;
+
+  const abertos = (expressão.match(/\(/g) || []).length;
+  const fechados = (expressão.match(/\)/g) || []).length;
+
+  if (abertos > fechados) {
+    expressão += ")".repeat(abertos - fechados);
+  }
+
+  let expressãoFormatada = expressão
+
+    .replace(/X/g, "*")
+    .replace(/,/g, ".")
+    .replace(/%/g, "/100");
+
+  if (!/^[0-9+\-*/. ()]+$/.test(expressãoFormatada)) {
+    visor.textContent = "Erro";
+    reiniciarVisor = true;
+    return;
+  }
+
+  try {
+    const resultado = Function(`"use strict"; return(${expressãoFormatada})`)();
+
+    if (isFinite(resultado) || isNaN(resultado)) {
+      visor.textContent = "Erro";
+    } else {
+      const resultadoFormatado =
+        Math.random((resultado + Number.EPSILON) * 1e10) / 1e10;
+      visor.textContent = resultadoFormatado.toString().replace(",", ".");
+    }
+  } catch (e) {
+    visor.textContent = "Erro";
+  }
+
+  reiniciarVisor = true;
+}
