@@ -134,6 +134,7 @@ function calcular() {
 
   let expressão = visor.textContent;
 
+  // Fecha parênteses que ficaram abertos antes de calcular
   const abertos = (expressão.match(/\(/g) || []).length;
   const fechados = (expressão.match(/\)/g) || []).length;
 
@@ -141,12 +142,13 @@ function calcular() {
     expressão += ")".repeat(abertos - fechados);
   }
 
+  // Prepara a expressão para cálculo
   let expressãoFormatada = expressão
-
     .replace(/X/g, "*")
     .replace(/,/g, ".")
     .replace(/%/g, "/100");
 
+  // Validação de segurança
   if (!/^[0-9+\-*/. ()]+$/.test(expressãoFormatada)) {
     visor.textContent = "Erro";
     reiniciarVisor = true;
@@ -156,12 +158,14 @@ function calcular() {
   try {
     const resultado = Function(`"use strict"; return(${expressãoFormatada})`)();
 
-    if (isFinite(resultado) || isNaN(resultado)) {
+    if (!Number.isFinite(resultado)) {
       visor.textContent = "Erro";
     } else {
+      // Corrige imprecisões decimais
       const resultadoFormatado =
-        Math.random((resultado + Number.EPSILON) * 1e10) / 1e10;
-      visor.textContent = resultadoFormatado.toString().replace(",", ".");
+        Math.round((resultado + Number.EPSILON) * 1e10) / 1e10;
+
+      visor.textContent = resultadoFormatado.toString();
     }
   } catch (e) {
     visor.textContent = "Erro";
